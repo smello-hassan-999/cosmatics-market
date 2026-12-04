@@ -20,7 +20,14 @@ h2 small{display:block;font-weight:400;font-size:11px;color:#9ca3af;margin-top:3
 .pcard .ph{border:1px solid #e3e5e8;width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 4px 14px #1f293716}
 .pcard .ph img{width:100%;height:100%;object-fit:contain;background:#fff}
 .pcard .pn{margin-top:9px;font-size:14px;font-weight:600;color:#111827;letter-spacing:.3px}
-.pcard:active{transform:scale(.96)}
+.pcard .pimg{border:0;background:none;padding:0;width:100%;display:block;font-family:inherit;cursor:pointer}
+.pcard .pimg:active{transform:scale(.97)}
+.cprice{margin-top:4px;font-size:14px;font-weight:800;color:#1f6f43}
+.cq{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.cq button{width:28px;height:28px;border-radius:50%;border:1px solid #1f2937;background:#fff;color:#1f2937;font-size:16px;line-height:1;font-family:inherit;cursor:pointer}
+.cq span{min-width:22px;text-align:center;font-size:15px;font-weight:800;color:#111827}
+.cadd{margin-top:8px;width:100%;border:0;background:#1f6f43;color:#fff;border-radius:11px;padding:9px 6px;font-size:13.5px;font-family:inherit;font-weight:700;cursor:pointer}
+.cadd.alt{background:#1f2937}
 .empty{padding:26px;text-align:center;color:#9ca3af;font-size:14px}
 #fab{position:fixed;bottom:14px;left:14px;right:14px;background:#1f6f43;color:#fff;border:0;border-radius:16px;padding:15px;font-size:16px;display:none;justify-content:space-between;z-index:9;box-shadow:0 4px 14px #0004}
 .sheet{position:fixed;inset:0;background:#0009;z-index:20;display:none}
@@ -38,6 +45,11 @@ h2 small{display:block;font-weight:400;font-size:11px;color:#9ca3af;margin-top:3
 .vchip{padding:9px 16px;border-radius:20px;background:#fff;border:1px solid #e3e5e8;font-size:14px;color:#1f2937;font-family:inherit;cursor:pointer}
 .vchip.on{background:#1f2937;color:#fff;border-color:#1f2937}
 .sizes{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.qrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;border:1px solid #e3e5e8;border-radius:14px;background:#fafafa}
+.qrow .ql{font-size:14px;font-weight:700;color:#1f2937}
+.qrow .qb{display:flex;align-items:center;gap:12px}
+.qrow .qb button{width:34px;height:34px;border-radius:50%;border:1px solid #1f2937;background:#fff;color:#1f2937;font-size:19px;line-height:1;font-family:inherit;cursor:pointer}
+.qrow .qb span{min-width:28px;text-align:center;font-size:17px;font-weight:800;color:#111827}
 .sz{border:1.5px solid #1f2937;background:#fff;color:#1f2937;border-radius:14px;padding:10px 14px;font-family:inherit;display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:right;font-size:14px;cursor:pointer}
 .sz b{color:#374151;font-size:16px}.sz em{grid-column:1/3;font-style:normal;font-size:12.5px;background:#1f2937;color:#fff;border-radius:9px;text-align:center;padding:5px;margin-top:4px}
 .sz.ok em{background:#1f6f43}
@@ -110,20 +122,24 @@ if(q&&!P.some(p=>p.c==c&&(p.n+p.d).toLowerCase().includes(q)))continue;
 const it=P.map((p,i)=>[p,i]).filter(([p])=>p.c==c&&(p.n+p.d).toLowerCase().includes(q));
 h+=`<h2>${c}<small>${ICON[c]}</small></h2>`;
 if(!it.length){h+=`<div class="empty">قريباً</div>`;continue}
-h+=`<div class="pgrid">`+it.map(([p,i])=>`<button class="pcard" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span><span class="pn">${p.n}</span></button>`).join("")+`</div>`}
+h+=`<div class="pgrid">`+it.map(([p,i])=>{const one=p.s.length==1&&!p.v;const pr=one?`${p.s[0][1]} ج`:`من ${Math.min(...p.s.map(x=>x[1]))} ج`;return `<div class="pcard"><button class="pimg" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span></button><span class="pn">${p.n}</span><div class="cprice">${pr}</div>`+(one?`<div class="cq"><button onclick="cq(${i},-1)">−</button><span id="cq${i}">${cqty[i]||1}</span><button onclick="cq(${i},1)">+</button></div><button class="cadd" onclick="addCard(${i})">أضف للسلة</button>`:`<button class="cadd alt" onclick="openProd(${i})">اختار المقاس</button>`)+`</div>`}).join("")+`</div>`}
 $("list").innerHTML=h}
-let selV=0,curP=null;
+let selV=0,curP=null,qtySel=1,cqty={};
 function pickV(btn,vi){selV=vi;{const im=document.querySelector(".ppimg"),p=curP;if(im&&p&&p.vimg)im.src=p.vimg[vi]}for(const b of btn.parentElement.children)b.classList.remove("on");btn.classList.add("on")}
-function openProd(i){const p=P[i];selV=0;curP=p;
+function cq(i,d){cqty[i]=Math.max(1,(cqty[i]||1)+d);const el=document.getElementById("cq"+i);if(el)el.textContent=cqty[i]}
+function addCard(i){add(i,0,null,cqty[i]||1);cqty[i]=1;const el=document.getElementById("cq"+i);if(el)el.textContent="1"}
+function qStep(d){qtySel=Math.max(1,qtySel+d);const qv=document.getElementById("qv");if(qv)qv.textContent=qtySel}
+function openProd(i){const p=P[i];selV=0;qtySel=1;curP=p;
 $("ppanel").innerHTML=`<button class="close" onclick="closeProd()">✕</button>`+
 (p.img?`<img class="ppimg" src="${p.img}" alt="">`:`<div class="pph">${ICON[p.c]}</div>`)+
 `<div class="ppbody"><div class="ppname">${p.n}</div>${p.d?`<div class="ppdesc">${p.d}</div>`:""}
 ${p.v?`<div class="vlabel">${p.vl||"الرائحة"}:</div><div class="vchips">${p.v.map((v,vi)=>`<button class="vchip${vi==0?" on":""}" onclick="pickV(this,${vi})">${v}</button>`).join("")}</div>`:""}
+<div class="qrow"><span class="ql">الكمية</span><div class="qb"><button onclick="qStep(-1)">−</button><span id="qv">1</span><button onclick="qStep(1)">+</button></div></div>
 <div class="sizes">${p.s.map((x,j)=>`<button class="sz" onclick="add(${i},${j},this)"><span>${x[0]}</span><b>${x[1]} ج${x[2]?` <s class="old">${x[2]} ج</s>`:""}</b><em>+ أضف للسلة</em></button>`).join("")}</div></div>`;
 $("psheet").style.display="block"}
 function closeProd(){$("psheet").style.display="none";if(direct){direct=false;go("")}}
-function add(i,j,btn){const vv=P[i].v?" · "+P[i].v[selV]:"";const k=P[i].n+"|"+P[i].s[j][0]+vv;
-const e=cart.find(x=>x.k==k);if(e)e.q++;else cart.push({k,n:P[i].n,s:P[i].s[j][0]+vv,p:P[i].s[j][1],q:1});save();
+function add(i,j,btn,q){const nq=Math.max(1,(q===undefined?qtySel:q));const vv=P[i].v?" · "+P[i].v[selV]:"";const k=P[i].n+"|"+P[i].s[j][0]+vv;
+const e=cart.find(x=>x.k==k);if(e)e.q+=nq;else cart.push({k,n:P[i].n,s:P[i].s[j][0]+vv,p:P[i].s[j][1],q:nq});save();qtySel=1;const qv0=document.getElementById("qv");if(qv0)qv0.textContent="1";
 if(btn){const e=btn.querySelector("em");e.textContent="✓ تمت الإضافة";btn.classList.add("ok");setTimeout(()=>{e.textContent="+ أضف للسلة";btn.classList.remove("ok")},900)}
 if(navigator.vibrate)navigator.vibrate(30)}
 const tot=()=>cart.reduce((a,x)=>a+x.p*x.q,0),cnt=()=>cart.reduce((a,x)=>a+x.q,0);
