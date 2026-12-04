@@ -28,6 +28,10 @@ h2 small{display:block;font-weight:400;font-size:11px;color:#9ca3af;margin-top:3
 .cq span{min-width:22px;text-align:center;font-size:15px;font-weight:800;color:#111827}
 .cadd{margin-top:8px;width:100%;border:0;background:#1f6f43;color:#fff;border-radius:11px;padding:9px 6px;font-size:13.5px;font-family:inherit;font-weight:700;cursor:pointer}
 .cadd.alt{background:#1f2937}
+.tbanner{margin:12px 14px 2px;background:linear-gradient(135deg,#b4462a,#e07a4f);color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-size:15.5px;font-weight:800;letter-spacing:.3px;box-shadow:0 8px 20px #b4462a40;border:1px solid #d9a06a}
+.tbanner b{color:#ffe6c9}
+.tbanner small{display:block;margin-top:6px;font-weight:600;font-size:12px;opacity:.95;letter-spacing:.2px}
+.ptag{display:inline-block;margin-top:7px;background:#b4462a;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.2px}
 .empty{padding:26px;text-align:center;color:#9ca3af;font-size:14px}
 #fab{position:fixed;bottom:14px;left:14px;right:14px;background:#1f6f43;color:#fff;border:0;border-radius:16px;padding:15px;font-size:16px;display:none;justify-content:space-between;z-index:9;box-shadow:0 4px 14px #0004}
 .sheet{position:fixed;inset:0;background:#0009;z-index:20;display:none}
@@ -149,8 +153,9 @@ for(const c of CATS){if(cat&&cat!=c)continue;
 if(q&&!P.some(p=>p.c==c&&(p.n+p.d).toLowerCase().includes(q)))continue;
 const it=P.map((p,i)=>[p,i]).filter(([p])=>p.c==c&&(p.n+p.d).toLowerCase().includes(q));
 h+=`<h2>${c}<small>${ICON[c]}</small></h2>`;
+if(c==="تيستر زجاج")h+='<div class="tbanner">📦 الباكت = ٦ تيسترات بس! خد تشكيلة <b>ووفّر</b><small>كل صنف في القسم ده باكت ٦ قطع</small></div>';
 if(!it.length){h+=`<div class="empty">قريباً</div>`;continue}
-h+=`<div class="pgrid">`+it.map(([p,i])=>{const one=p.s.length==1&&!p.v;const pr=one?`${p.s[0][1]} ج`:`من ${Math.min(...p.s.map(x=>x[1]))} ج`;return `<div class="pcard"><button class="pimg" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span></button><span class="pn">${p.n}</span><div class="cprice">${pr}</div>`+(one?`<div class="cq"><button onclick="cq(${i},-1)">−</button><span id="cq${i}">${cqty[i]||1}</span><button onclick="cq(${i},1)">+</button></div><button class="cadd" onclick="addCard(${i})">أضف للسلة</button>`:`<button class="cadd alt" onclick="openProd(${i})">اختار المقاس</button>`)+`</div>`}).join("")+`</div>`}
+h+=`<div class="pgrid">`+it.map(([p,i])=>{const one=p.s.length==1&&!p.v;const pr=one?`${p.s[0][1]} ج`:`من ${Math.min(...p.s.map(x=>x[1]))} ج`;return `<div class="pcard"><button class="pimg" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span></button>${c==="تيستر زجاج"?'<span class="ptag">باكت ٦ قطع</span>':''}<span class="pn">${p.n}</span><div class="cprice">${pr}</div>`+(one?`<div class="cq"><button onclick="cq(${i},-1)">−</button><span id="cq${i}">${cqty[i]||1}</span><button onclick="cq(${i},1)">+</button></div><button class="cadd" onclick="addCard(${i})">أضف للسلة</button>`:`<button class="cadd alt" onclick="openProd(${i})">اختار المقاس</button>`)+`</div>`}).join("")+`</div>`}
 $("list").innerHTML=h}
 let selV=0,curP=null,qtySel=1,cqty={};
 function pickV(btn,vi){selV=vi;{const im=document.querySelector(".ppimg"),p=curP;if(im&&p&&p.vimg)im.src=p.vimg[vi]}for(const b of btn.parentElement.children)b.classList.remove("on");btn.classList.add("on")}
