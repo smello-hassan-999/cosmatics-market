@@ -240,11 +240,14 @@ function ch(k,d){const e=cart.find(x=>x.k==k);e.q+=d;if(e.q<=0)cart=cart.filter(
 function rm(k){cart=cart.filter(x=>x.k!=k);save()}
 const GOVS=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","بني سويف","الفيوم","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-function cartUI(){cart=cart.filter(x=>!isOOS(x.n));
-if(!cart.length){$("panel").innerHTML=`<button class="close" onclick="closeCart()">✕</button><h2 style="margin:0 0 6px;text-align:right">🛒 طلبك</h2><div class="emptyc"><div class="big">🛒</div><p>السلة فاضية لسه.<br>اختار منتجاتك من المنيو وارجع هنا تشوف طلبك وتعدله في أي وقت.</p><button class="send" onclick="closeCart()">اختار منتجات</button></div>`;return}
+let oosNote="";
+function oosDrop(){const d=cart.filter(x=>isOOS(x.n));if(!d.length)return 0;oosNote=d.map(x=>x.n).filter((v,i,a)=>a.indexOf(v)==i).join("، ");cart=cart.filter(x=>!isOOS(x.n));localStorage.setItem("menu2_cart",JSON.stringify(cart));try{$("fc").textContent="🛒 السلة ("+cnt()+")";$("ft").textContent=cnt()?tot()+" ج":"لسه فاضية"}catch(e){};return d.length}
+const oosBox=()=>oosNote?`<div style="background:#fff6d6;border:1px solid #e0b400;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.6;color:#6b4e00;text-align:right">⚠️ شلنا من سلتك <b>${esc(oosNote)}</b> لأن الصنف خلص من المخزن.</div>`:"";
+function cartUI(){oosDrop();
+if(!cart.length){$("panel").innerHTML=`<button class="close" onclick="closeCart()">✕</button><h2 style="margin:0 0 6px;text-align:right">🛒 طلبك</h2>${oosBox()}<div class="emptyc"><div class="big">🛒</div><p>السلة فاضية لسه.<br>اختار منتجاتك من المنيو وارجع هنا تشوف طلبك وتعدله في أي وقت.</p><button class="send" onclick="closeCart()">اختار منتجات</button></div>`;return}
 const v=id=>($(id)||{}).value||"";
 const a={nm:v("nm"),ph:v("ph"),gv:v("gv"),ds:v("ds"),st:v("st"),lm:v("lm"),nt:v("nt")};
-$("panel").innerHTML=`<button class="close" onclick="closeCart()">✕</button><h2 style="margin:0 0 6px;text-align:right">🛒 طلبك (${cnt()} قطعة)</h2>`+
+$("panel").innerHTML=`<button class="close" onclick="closeCart()">✕</button><h2 style="margin:0 0 6px;text-align:right">🛒 طلبك (${cnt()} قطعة)</h2>`+oosBox()+
 cart.map(x=>`<div class="row"><div>${x.n}<br><small style="color:#8a7565">${x.s} · ${x.p} ج</small></div><div style="display:flex;align-items:center;gap:6px"><div class="qty"><button onclick="ch('${x.k}',-1)">−</button><span>${x.q}</span><button onclick="ch('${x.k}',1)">+</button></div><button class="del" onclick="rm('${x.k}')">🗑</button></div></div>`).join("")+
 `<div class="tot"><span>الإجمالي (بدون الشحن)</span><span>${tot()} ج</span></div>
 <input class="f" id="nm" placeholder="الاسم" value="${esc(a.nm)}"><input class="f" id="ph" type="tel" placeholder="رقم الموبايل" value="${esc(a.ph)}">
@@ -256,7 +259,7 @@ cart.map(x=>`<div class="row"><div>${x.n}<br><small style="color:#8a7565">${x.s}
 <textarea class="f" id="nt" rows="2" placeholder="ملاحظات (اختياري)">${esc(a.nt)}</textarea>
 <div class="pay"><span>💵 الدفع عند الاستلام</span><small>بتدفع للمندوب وقت التسليم</small></div>
 <button class="send" onclick="send()">اطلب على واتساب ✅</button>`}
-function send(){cart=cart.filter(x=>!isOOS(x.n));const nm=$("nm").value.trim(),ph=$("ph").value.trim(),gv=$("gv").value.trim(),ds=$("ds").value.trim(),st=$("st").value.trim(),lm=$("lm").value.trim();
+function send(){if(oosDrop()){alert("⚠️ شلنا من سلتك: "+oosNote+" — الصنف ده خلص من المخزن. راجع طلبك قبل ما تبعته.");cartUI();return}const nm=$("nm").value.trim(),ph=$("ph").value.trim(),gv=$("gv").value.trim(),ds=$("ds").value.trim(),st=$("st").value.trim(),lm=$("lm").value.trim();
 if(!cart.length){alert("السلة فاضية");return}
 if(!nm||!ph||!gv||!ds||!st){alert("اكتب الاسم والموبايل والمحافظة والحي والشارع");return}
 const pd=ph.replace(/[^0-9]/g,"");if(pd.length<10||pd.length>13){alert("راجع رقم الموبايل");return}
