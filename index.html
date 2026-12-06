@@ -259,7 +259,11 @@ function send(){const nm=$("nm").value.trim(),ph=$("ph").value.trim(),gv=$("gv")
 if(!cart.length){alert("السلة فاضية");return}
 if(!nm||!ph||!gv||!ds||!st){alert("اكتب الاسم والموبايل والمحافظة والحي والشارع");return}
 const pd=ph.replace(/[^0-9]/g,"");if(pd.length<10||pd.length>13){alert("راجع رقم الموبايل");return}
-let t="طلب جديد من cosmetics market\n\n"+cart.map(x=>`• ${x.n} (${x.s}) × ${x.q} = ${x.p*x.q} ج`).join("\n")+`\n\nالإجمالي: ${tot()} ج (بدون الشحن)\nالدفع: عند الاستلام\n\nالاسم: ${nm}\nالموبايل: ${ph}\nالمحافظة: ${gv}\nالحي: ${ds}\nالشارع: ${st}`;
+const ar=(n,a,b,c,d)=>n==1?a:n==2?b:(n>=3&&n<=10)?n+" "+c:n+" "+d;
+const qs=cart.reduce((a,x)=>a+x.q,0);
+let t="*طلب جديد — كوزماتكس ماركت*\n"+ar(cart.length,"صنف واحد","صنفين","أصناف","صنف")+" · "+ar(qs,"قطعة واحدة","قطعتين","قطع","قطعة")+"\n\n";
+cart.forEach((x,i)=>{t+=(i+1)+") *"+x.n+((x.s&&x.n.indexOf(x.s)<0)?" — "+x.s:"")+"*\nالكمية "+x.q+" · السعر "+x.p+" ج · الإجمالي "+(x.p*x.q)+" ج\n\n"});
+t+="الإجمالي: "+tot()+" ج (بدون الشحن)\nالدفع: عند الاستلام\n\n*العميل*\n"+nm+" — "+ph+"\n"+gv+" · "+ds+"\n"+st;
 if(lm)t+="\nعلامة مميزة: "+lm;
 const n=$("nt").value.trim();if(n)t+="\nملاحظات: "+n;
 $("thx").style.display="flex";setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t)},1400)}
