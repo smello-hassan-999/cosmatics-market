@@ -122,7 +122,7 @@ input.f,textarea.f,select.f{width:100%;padding:11px;margin-top:8px;border:1px so
 .tg:active{transform:scale(.97)}
 .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .social .tg{margin-top:0}
-</style></head><body>
+.pcard.oos{opacity:.62}.pcard.oos .pimg img{filter:grayscale(1)}.oostag{display:inline-block;margin:7px 0 0;background:#6b4a3a;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.2px}.cadd.oosbtn{background:#e7e0d6!important;color:#8a7565!important;box-shadow:none!important;pointer-events:none}.sz.oosbtn{opacity:.55;pointer-events:none}.sz.oosbtn em{background:#e7e0d6;color:#8a7565}</style></head><body>
 <header><div class="logo"><span>C</span></div><h1>cosmetics market</h1><p>اختار منتجاتك واطلب على واتساب</p><div class="social"><a class="tg" href="https://t.me/El_sweesy_cosmatics" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#27a7e7"/><path d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.6.9-1.2.5l-3.1-2.3-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.2 5.8-5.2c.3-.2-.1-.4-.4-.2l-7.2 4.5-3.1-1c-.7-.2-.7-.7.1-1z" fill="#fff"/></svg><span><b>جروب التلجرام</b><small>اضغط وانضم لجروبنا</small></span></a><a class="tg" href="https://www.facebook.com/share/1FLRXreJ5Y/?mibextid=wwXIfr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path d="M13.62 21v-6.9h2.32l.35-2.69h-2.67V9.69c0-.78.22-1.31 1.34-1.31h1.43V5.98c-.25-.03-1.1-.11-2.1-.11-2.07 0-3.49 1.26-3.49 3.58v2.06H8.5v2.69h2.3V21h2.82z" fill="#fff"/></svg><span><b>صفحة الفيسبوك</b><small>تابعنا على فيسبوك</small></span></a></div></header>
 <div class="cod"><span class="ci">💵</span><div><b>الدفع عند الاستلام متاح</b><small>تدفع لما الطلب يوصلك</small></div></div>
 <div class="bar"><input id="q" placeholder="🔍 ابحث عن منتج"><div id="backwrap"></div></div>
@@ -144,6 +144,7 @@ const CATIMG={"بليه":"11-image-2bd87580.jpg","ريشه":"13-image-fd9a62d9.j
 const MUSK=[["ربع تولا (3 مل)",50],["نص تولا (6 مل)",85]];
 const MOKH=[["50 جرام",280],["10 جرام",80]];
 const S=[["125 مل",135],["220 مل",210]];
+const OOS=["10 مل بامب معدن جولد", "5 مل بامب معدن جولد"];const isOOS=n=>OOS.indexOf(n)>=0;
 const P=[
 {c:"تيستر زجاج",n:"تيستر زجاج 3 مل دهبي",d:"عبوة 6 قطع",img:"20-vial-3ml-gold-tester-096ec234.jpg",s:[["عبوة 6 قطع",56]]},
 {c:"تيستر زجاج",n:"10 مل بامب معدن جولد",d:"عبوة 6 قطع",img:"21-vial-10ml-pump-gold-8abc0389.jpg",s:[["عبوة 6 قطع",66]]},
@@ -211,7 +212,7 @@ const it=P.map((p,i)=>[p,i]).filter(([p])=>p.c==c&&(p.n+p.d).toLowerCase().inclu
 h+=`<h2>${c}<small>${ICON[c]}</small></h2>`;
 if(c==="تيستر زجاج")h+='<div class="tbanner">📦 الباكت = ٦ تيسترات بس! خد تشكيلة <b>ووفّر</b><small>كل صنف في القسم ده باكت ٦ قطع</small></div>';
 if(!it.length)continue;
-h+=`<div class="pgrid">`+it.map(([p,i])=>{const one=p.s.length==1&&!p.v;const pr=one?`${p.s[0][1]} ج`:`من ${Math.min(...p.s.map(x=>x[1]))} ج`;const sz=p.s.length>1?p.s.length+" مقاسات":p.s[0][0];return `<div class="pcard"><button class="pimg" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span></button>${c==="تيستر زجاج"?'<span class="ptag">باكت ٦ قطع</span>':`<span class="schip">${sz}</span>`}<span class="pn">${p.n}</span><div class="cprice">${pr}</div>`+(one?`<div class="cq"><button onclick="cq(${i},-1)">−</button><span id="cq${i}">${cqty[i]||1}</span><button onclick="cq(${i},1)">+</button></div><button class="cadd" onclick="addCard(${i})">أضف للسلة</button>`:`<button class="cadd alt" onclick="openProd(${i})">اختار المقاس</button>`)+`</div>`}).join("")+`</div>`}
+h+=`<div class="pgrid">`+it.map(([p,i])=>{const one=p.s.length==1&&!p.v;const pr=one?`${p.s[0][1]} ج`:`من ${Math.min(...p.s.map(x=>x[1]))} ج`;const sz=p.s.length>1?p.s.length+" مقاسات":p.s[0][0];return `<div class="pcard${isOOS(p.n)?" oos":""}"><button class="pimg" onclick="openProd(${i})"><span class="ph">${p.img?`<img src="${p.img}" alt="">`:ICON[c]}</span></button>${c==="تيستر زجاج"?'<span class="ptag">باكت ٦ قطع</span>':`<span class="schip">${sz}</span>`}<span class="pn">${p.n}</span>${isOOS(p.n)?'<span class="oostag">خلص من المخزن</span>':''}<div class="cprice">${pr}</div>`+(one?`<div class="cq"><button onclick="cq(${i},-1)">−</button><span id="cq${i}">${cqty[i]||1}</span><button onclick="cq(${i},1)">+</button></div><button class="cadd${isOOS(p.n)?" oosbtn":""}" ${isOOS(p.n)?"disabled":""} onclick="addCard(${i})">أضف للسلة</button>`:`<button class="cadd alt${isOOS(p.n)?" oosbtn":""}" ${isOOS(p.n)?"disabled":""} onclick="openProd(${i})">${isOOS(p.n)?"خلص من المخزن":"اختار المقاس"}</button>`)+`</div>`}).join("")+`</div>`}
 $("list").innerHTML=h}
 let selV=0,curP=null,qtySel=1,cqty={};
 function pickV(btn,vi){selV=vi;{const im=document.querySelector(".ppimg"),p=curP;if(im&&p&&p.vimg)im.src=p.vimg[vi]}for(const b of btn.parentElement.children)b.classList.remove("on");btn.classList.add("on")}
@@ -224,10 +225,10 @@ $("ppanel").innerHTML=`<button class="close" onclick="closeProd()">✕</button>`
 `<div class="ppbody"><div class="ppname">${p.n}</div>${p.d?`<div class="ppdesc">${p.d}</div>`:""}
 ${p.v?`<div class="vlabel">${p.vl||"الرائحة"}:</div><div class="vchips">${p.v.map((v,vi)=>`<button class="vchip${vi==0?" on":""}" onclick="pickV(this,${vi})">${v}</button>`).join("")}</div>`:""}
 <div class="qrow"><span class="ql">الكمية</span><div class="qb"><button onclick="qStep(-1)">−</button><span id="qv">1</span><button onclick="qStep(1)">+</button></div></div>
-<div class="sizes">${p.s.map((x,j)=>`<button class="sz" onclick="add(${i},${j},this)"><span>${x[0]}</span><b>${x[1]} ج${x[2]?` <s class="old">${x[2]} ج</s>`:""}</b><em>+ أضف للسلة</em></button>`).join("")}</div></div>`;
+<div class="sizes">${p.s.map((x,j)=>`<button class="sz${isOOS(p.n)?" oosbtn":""}" ${isOOS(p.n)?"disabled":""} onclick="add(${i},${j},this)"><span>${x[0]}</span><b>${x[1]} ج${x[2]?` <s class="old">${x[2]} ج</s>`:""}</b><em>+ أضف للسلة</em></button>`).join("")}</div></div>`;
 $("psheet").style.display="block"}
 function closeProd(){$("psheet").style.display="none";if(direct){direct=false;go("")}}
-function add(i,j,btn,q){const nq=Math.max(1,(q===undefined?qtySel:q));const vv=P[i].v?" · "+P[i].v[selV]:"";const k=P[i].n+"|"+P[i].s[j][0]+vv;
+function add(i,j,btn,q){if(isOOS(P[i].n))return;const nq=Math.max(1,(q===undefined?qtySel:q));const vv=P[i].v?" · "+P[i].v[selV]:"";const k=P[i].n+"|"+P[i].s[j][0]+vv;
 const e=cart.find(x=>x.k==k);if(e)e.q+=nq;else cart.push({k,n:P[i].n,s:P[i].s[j][0]+vv,p:P[i].s[j][1],q:nq});save();qtySel=1;const qv0=document.getElementById("qv");if(qv0)qv0.textContent="1";
 if(btn){const e=btn.querySelector("em");e.textContent="✓ تمت الإضافة";btn.classList.add("ok");setTimeout(()=>{e.textContent="+ أضف للسلة";btn.classList.remove("ok")},900)}
 if(navigator.vibrate)navigator.vibrate(30)}
@@ -239,7 +240,7 @@ function ch(k,d){const e=cart.find(x=>x.k==k);e.q+=d;if(e.q<=0)cart=cart.filter(
 function rm(k){cart=cart.filter(x=>x.k!=k);save()}
 const GOVS=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","بني سويف","الفيوم","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-function cartUI(){
+function cartUI(){cart=cart.filter(x=>!isOOS(x.n));
 if(!cart.length){$("panel").innerHTML=`<button class="close" onclick="closeCart()">✕</button><h2 style="margin:0 0 6px;text-align:right">🛒 طلبك</h2><div class="emptyc"><div class="big">🛒</div><p>السلة فاضية لسه.<br>اختار منتجاتك من المنيو وارجع هنا تشوف طلبك وتعدله في أي وقت.</p><button class="send" onclick="closeCart()">اختار منتجات</button></div>`;return}
 const v=id=>($(id)||{}).value||"";
 const a={nm:v("nm"),ph:v("ph"),gv:v("gv"),ds:v("ds"),st:v("st"),lm:v("lm"),nt:v("nt")};
@@ -255,7 +256,7 @@ cart.map(x=>`<div class="row"><div>${x.n}<br><small style="color:#8a7565">${x.s}
 <textarea class="f" id="nt" rows="2" placeholder="ملاحظات (اختياري)">${esc(a.nt)}</textarea>
 <div class="pay"><span>💵 الدفع عند الاستلام</span><small>بتدفع للمندوب وقت التسليم</small></div>
 <button class="send" onclick="send()">اطلب على واتساب ✅</button>`}
-function send(){const nm=$("nm").value.trim(),ph=$("ph").value.trim(),gv=$("gv").value.trim(),ds=$("ds").value.trim(),st=$("st").value.trim(),lm=$("lm").value.trim();
+function send(){cart=cart.filter(x=>!isOOS(x.n));const nm=$("nm").value.trim(),ph=$("ph").value.trim(),gv=$("gv").value.trim(),ds=$("ds").value.trim(),st=$("st").value.trim(),lm=$("lm").value.trim();
 if(!cart.length){alert("السلة فاضية");return}
 if(!nm||!ph||!gv||!ds||!st){alert("اكتب الاسم والموبايل والمحافظة والحي والشارع");return}
 const pd=ph.replace(/[^0-9]/g,"");if(pd.length<10||pd.length>13){alert("راجع رقم الموبايل");return}
